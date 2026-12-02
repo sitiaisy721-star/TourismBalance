@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BalancePass – prototipe aplikasi</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1c1c1a;--mut:#666560;--line:#e2e0d8;--acc:#185fa5;--over:#a32d2d;--over-bg:#fcebeb;--under:#0f6e56;--under-bg:#e1f5ee;--neu:#efede6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191918;--card:#262624;--ink:#efede6;--mut:#a3a199;--line:#3a3a37;--acc:#85b7eb;--over:#f7c1c1;--over-bg:#501313;--under:#9fe1cb;--under-bg:#04342c;--neu:#2f2f2c}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;font-weight:600;margin:0}p{margin:0}.mut{color:var(--mut);font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:20px}
+select,button{font:inherit;color:var(--ink)}
+select{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:220px}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:16px;max-width:320px;width:100%;margin:0 auto;min-height:540px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--card);font-weight:600}
+.hero{border-radius:14px;padding:12px;margin:12px 0}
+.hero.over{background:var(--over-bg);color:var(--over)}.hero.under{background:var(--under-bg);color:var(--under)}
+.hero b{font-size:17px;display:block}.hero small{font-size:12px}
+.slots{display:grid;gap:8px;margin:10px 0}
+.slot{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:none;text-align:left;cursor:pointer;display:flex;justify-content:space-between}
+.slot.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.bar{height:7px;border-radius:4px;background:var(--neu);margin:4px 0 12px}.bar i{display:block;height:7px;border-radius:4px;background:var(--over)}
+.btn{width:100%;padding:11px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;margin-top:8px}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.tick{border:1px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;margin-top:10px}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.st{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);background:none;font-size:12px;cursor:pointer;color:var(--mut);padding:4px}
+.st.on{background:var(--under-bg);border:1.5px solid var(--under);color:var(--under);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;margin:0 0 6px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.kpi div{background:var(--neu);border-radius:10px;padding:10px 12px}.kpi span{font-size:12px;color:var(--mut);display:block}.kpi b{font-size:20px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.steps{margin:8px 0 0;padding-left:20px;font-size:14px}.warn{color:var(--over);font-weight:600}.ok{color:var(--under);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+<div><h1>BalancePass</h1><p class="mut">Prototipe aplikasi pengelola kepadatan wisata. Pilih negara, lalu coba layarnya.</p></div>
+<label class="mut">Negara<br><select id="neg"></select></label>
+</div>
+<div class="grid">
+<div class="phone" id="phone" aria-live="polite"></div>
+<div>
+<div class="panel"><h2 id="ptitle"></h2><p class="mut" id="pdesc"></p>
+<p style="margin-top:12px"><label for="sl" id="sllbl"></label></p>
+<input type="range" id="sl" min="0" max="40" value="15" step="1">
+<div class="kpi" id="kpi"></div></div>
+<div class="panel"><h2>Cara kerja</h2>
+<ol class="steps" id="steps"></ol></div>
+<p class="mut">Angka rasio Kroasia berasal dari data dashboard. Negara lain, kuota, slot, dan ambang 3,0 adalah contoh asumsi simulasi.</p>
+</div>
+</div>
+</div>
+<script>
+var D={
+"Kroasia":{t:"over",r:4.39,q:800,sisa:120,alt:"Pulau Vis"},
+"Spanyol":{t:"over",r:1.7,q:1200,sisa:200,alt:"Extremadura"},
+"Bosnia dan Herzegovina":{t:"under",r:0.35,st:["Benteng Jajce","Jembatan Mostar","Biara Tvrdos","Kota tua Pocitelj","Gua Vjetrenica","Air terjun Kravice"]},
+"Albania":{t:"under",r:0.45,st:["Berat","Gjirokaster","Butrint","Apollonia","Shkoder","Ohrid Albania"]}};
+var SLOTS=["09:00 – 11:00","11:00 – 13:00","15:00 – 17:00"];
+var S={n:"Kroasia",slot:0,booked:false,alih:false,got:{}};
+var sel=document.getElementById("neg"),ph=document.getElementById("phone"),sl=document.getElementById("sl");
+Object.keys(D).forEach(function(k){var o=document.createElement("option");o.textContent=k;sel.appendChild(o)});
+function f(x){return x.toFixed(2).replace(".",",")}
+function qr(seed){var s=0,i;for(i=0;i<seed.length;i++)s+=seed.charCodeAt(i);var h="",n,x,y,fd=function(a,b){return '<rect x="'+a+'" y="'+b+'" width="3" height="3" fill="currentColor"/><rect x="'+(a+.6)+'" y="'+(b+.6)+'" width="1.8" height="1.8" fill="var(--card)"/><rect x="'+(a+1)+'" y="'+(b+1)+'" width="1" height="1" fill="currentColor"/>'};
+for(n=0;n<81;n++){x=n%9;y=Math.floor(n/9);if((x<3&&y<3)||(x>5&&y<3)||(x<3&&y>5))continue;if((n*(s%7+3)+n*n)%5<2)h+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="currentColor"/>'}
+return '<svg width="72" height="72" viewBox="0 0 9 9" role="img" aria-label="Kode QR contoh">'+h+fd(0,0)+fd(6,0)+fd(0,6)+'</svg>'}
+function render(){
+var c=D[S.n],h="";
+if(c.t==="over"){
+var sisa=c.sisa-(S.booked?1:0),pct=Math.round((1-sisa/c.q)*100);
+h='<div class="row"><b>Smart Visit Manager</b></div>'+
+'<div class="hero over"><div class="row"><b>'+S.n+'</b><span class="badge">Over tourism</span></div><small>Rasio '+f(c.r)+' turis per penduduk</small></div>'+
+'<div class="mut">Pilih slot masuk</div><div class="slots">'+SLOTS.map(function(s,i){return '<button class="slot'+(i===S.slot?' on':'')+'" data-s="'+i+'"><span>'+s+'</span><span class="mut">'+(i===S.slot?'dipilih':'')+'</span></button>'}).join("")+'</div>'+
+'<div class="row mut"><span>Kuota hari ini</span><span>Tersisa '+sisa+' dari '+c.q+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+(S.alih?'<p class="ok" style="font-size:14px">Rute dialihkan ke '+c.alt+'. Bonus diskon 10% aktif.</p>':'')+
+(S.booked?'<div class="tick"><div style="color:var(--ink)">'+qr(S.n+S.slot)+'</div><div><div class="mut">Tiket aktif</div><b>'+SLOTS[S.slot]+'</b><div class="mut">'+S.n+', 1 orang</div></div></div>':'<button class="btn" id="book">Pesan slot</button>')+
+'<button class="btn alt" id="alih">'+(S.alih?'Batalkan pengalihan':'Alihkan ke '+c.alt)+'</button>';
+}else{
+var n=c.st.filter(function(s){return S.got[S.n+s]}).length;
+h='<div class="row"><b>Heritage Discovery Pass</b></div>'+
+'<div class="hero under"><div class="row"><b>'+S.n+'</b><span class="badge">Undertourism</span></div><small>'+n+' dari 6 stempel terkumpul</small></div>'+
+'<div class="mut">Ketuk untuk memberi stempel saat tiba di situs</div><div class="stamps">'+c.st.map(function(s){return '<button class="st'+(S.got[S.n+s]?' on':'')+'" data-k="'+s+'">'+s+'</button>'}).join("")+'</div>'+
+'<div class="bar"><i style="width:'+(n/6*100)+'%;background:var(--under)"></i></div>'+
+(n===6?'<p class="ok">Lengkap. Diskon 20% paket berikutnya terbuka.</p>':'<p class="mut" style="font-size:14px">Lengkapi 6 stempel untuk diskon 20% paket berikutnya.</p>');
+}
+ph.innerHTML=h;sim();
+}
+function sim(){
+var c=D[S.n],v=+sl.value,k=document.getElementById("kpi"),T=3;
+if(c.t==="over"){
+var a=c.r*(1-v/100);
+document.getElementById("ptitle").textContent="Dampak kuota di "+S.n;
+document.getElementById("pdesc").textContent="Seberapa turun rasio turis per penduduk jika kuota harian dipasang.";
+document.getElementById("sllbl").textContent="Kuota pengurangan kunjungan: "+v+"%";
+k.innerHTML='<div><span>Rasio sebelum</span><b>'+f(c.r)+'</b></div><div><span>Rasio sesudah</span><b>'+f(a)+'</b></div><div><span>Status</span><b class="'+(a<T?'ok':'warn')+'">'+(a<T?'Turun di bawah ambang':'Masih over tourism')+'</b></div>';
+}else{
+var b=c.r*(1+v*5/100);
+document.getElementById("ptitle").textContent="Dampak Pass di "+S.n;
+document.getElementById("pdesc").textContent="Seberapa besar kenaikan kunjungan yang terjadi, dan apakah negara malah jadi terlalu padat.";
+document.getElementById("sllbl").textContent="Kenaikan kunjungan: "+(v*5)+"%";
+k.innerHTML='<div><span>Rasio sebelum</span><b>'+f(c.r)+'</b></div><div><span>Rasio sesudah</span><b>'+f(b)+'</b></div><div><span>Status</span><b class="'+(b<T?'ok':'warn')+'">'+(b<T?'Masih aman':'Jadi over tourism')+'</b></div>';
+}
+document.getElementById("steps").innerHTML=c.t==="over"?
+'<li>Turis memesan slot masuk dari kuota harian.</li><li>Saat kuota hampir habis, aplikasi menawarkan destinasi penyangga dengan bonus diskon.</li><li>Platform memperoleh biaya reservasi dan komisi paket penyangga.</li><li>Data kepadatan masuk ke dashboard pengelola.</li>':
+'<li>Turis membeli Pass dan memilih situs warisan yang masih sepi.</li><li>Setiap situs yang dikunjungi memberi satu stempel.</li><li>Stempel lengkap membuka diskon paket berikutnya.</li><li>Kenaikan kunjungan dipantau agar tidak melewati ambang over tourism.</li>';
+}
+sel.onchange=function(){S.n=sel.value;S.slot=0;S.booked=false;S.alih=false;render()};
+sl.oninput=sim;
+ph.onclick=function(e){var t=e.target.closest("button");if(!t)return;
+if(t.dataset.s!==undefined&&!S.booked)S.slot=+t.dataset.s;
+if(t.id==="book")S.booked=true;if(t.id==="alih")S.alih=!S.alih;
+if(t.dataset.k)S.got[S.n+t.dataset.k]=!S.got[S.n+t.dataset.k];render()};
+render();
+</script>
+</body>
+</html>
